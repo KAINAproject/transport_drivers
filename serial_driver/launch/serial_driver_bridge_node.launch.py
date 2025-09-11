@@ -40,12 +40,20 @@ def generate_launch_description():
             share_dir, 'params', 'example.params.yaml'),
         description='File path to the ROS2 parameters file to use'
     )
+    # add optional namespace
+    namespace_declare = DeclareLaunchArgument(
+        'ns',
+        default_value=TextSubstitution(text=''),
+        description='Namespace for the serial bridge node'
+    )
+
+    ns = LaunchConfiguration('ns')
 
     bridge_node = LifecycleNode(
         package='serial_driver',
         executable='serial_bridge',
         name=node_name,
-        namespace=TextSubstitution(text=''),
+        namespace=ns,
         parameters=[LaunchConfiguration('params_file')],
         output='screen',
     )
@@ -95,6 +103,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         params_declare,
+        namespace_declare,
         bridge_node,
         configure_event_handler,
         activate_event_handler,
